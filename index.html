@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thiệp Cưới Online - Hoàng Duy & Bảo Anh</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #8B0016; /* Đỏ nhung */
+            --gold-color: #D4AF37;
+            --text-color: #333;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #fcf8f2;
+            color: var(--text-color);
+            overflow-x: hidden;
+            max-width: 480px;
+            margin: 0 auto;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        /* --- HIỆU ỨNG TRÁI TIM RƠI --- */
+        .heart-fall {
+            position: fixed;
+            top: -10px;
+            font-size: 14px;
+            color: rgba(212, 175, 55, 0.6);
+            user-select: none;
+            pointer-events: none;
+            z-index: 999;
+            animation: fall linear forwards;
+        }
+        @keyframes fall {
+            to {
+                transform: translateY(105vh) translateX(20px);
+                opacity: 0;
+            }
+        }
+
+        /* ==========================================
+           HIỆU ỨNG ĐÓNG MỞ THIỆP (WEDDING ENVELOPE)
+        ============================================= */
+        .wedding-envelope {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            height: 100vh;
+            z-index: 1000;
+            perspective: 1500px;
+            transition: visibility 1s;
+        }
+
+        /* Khi thiệp đã mở hoàn toàn, ẩn đi để bấm các phần bên dưới */
+        .wedding-envelope.opened {
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        /* Hai cánh cửa thiệp */
+        .gate {
+            position: absolute;
+            top: 0;
+            width: 50%;
+            height: 100vh;
+            background-color: var(--primary-color);
+            /* Hoa văn vân mây mờ */
+            background-image: radial-gradient(rgba(214, 175, 85, 0.15) 1px, transparent 0);
+            background-size: 24px 24px;
+            transition: transform 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            z-index: 2;
+        }
+
+        .gate-left {
+            left: 0;
+            transform-origin: left center;
+            justify-content: flex-end;
+            border-right: 1px solid var(--gold-color);
+        }
+
+        .gate-right {
+            right: 0;
+            transform-origin: right center;
+            justify-content: flex-start;
+        }
+
+        /* Khi mở thiệp: Cánh trái xoay sang trái, cánh phải xoay sang phải */
+        .wedding-envelope.open-actived .gate-left {
+            transform: rotateY(-110deg);
+        }
+        .wedding-envelope.open-actived .gate-right {
+            transform: rotateY(110deg);
+        }
+
+        /* Khóa chữ Hỷ ở giữa */
+        .hy-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 3;
+            background: var(--primary-color);
+            border: 3px solid var(--gold-color);
+            color: var(--gold-color);
+            font-size: 45px;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: transform 0.5s, opacity 0.8s;
+        }
+
+        /* Hiệu ứng nhấp nháy nhẹ mời gọi click */
+        .pulse {
+            animation: pulse-anim 2s infinite;
+        }
+        @keyframes pulse-anim {
+            0% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.08); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+
+        /* Biến mất khóa Hỷ khi mở */
+        .wedding-envelope.open-actived .hy-center {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0);
+            pointer-events: none;
+        }
+
+
+        /* ==========================================
+           NỘI DUNG CHÍNH (XUẤT HIỆN SAU KHI MỞ THIỆP)
+        ============================================= */
+        .main-content {
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+            padding-bottom: 40px;
+        }
+        .main-content.show {
+            opacity: 1;
+        }
+
+        section {
+            padding: 40px 20px;
+            text-align: center;
+            background: #fff;
+            margin-bottom: 10px;
+        }
+        
+        .section-title {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .names {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.8rem;
+            color: var(--primary-color);
+            font-weight: bold;
+            margin: 15px 0;
+        }
+        
+        .main-img {
+            width: 100%;
+            border-radius: 8px;
+            border: 4px double var(--gold-color);
+        }
+
+        .date-badge {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            border-top: 2px solid var(--gold-color);
+            border-bottom: 2px solid var(--gold-color);
+            display: inline-block;
+            padding: 5px 20px;
+            margin: 15px 0;
+        }
+
+        /* --- SLIDER CHUYỂN ẢNH --- */
+        .slider-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            overflow: hidden;
+            border-radius: 8px;
+        }
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+        }
+        .slide.active {
+            opacity: 1;
+        }
+        .slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* --- ĐỒNG HỒ ĐẾM NGƯỢC --- */
+        .countdown-container {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+        }
+        .countdown-box {
+            background: var(--primary-color);
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            width: 70px;
+        }
+        .countdown-box span {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        /* --- FORM --- */
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            text-align: left;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="wedding-envelope" id="envelope">
+        <div class="gate gate-left"></div>
+        <div class="hy-center pulse" onclick="openWeddingCard()">囍</div>
+        <div class="gate gate-right"></div>
+    </div>
+
+    <div class="main-content" id="mainCard">
+        <section>
+            <p style="letter-spacing: 3px; font-weight: 300; margin-top: 20px;">THIỆP MỜI HOÀNG GIA</p>
+            <div class="names">Hoàng Duy & Bảo Anh</div>
+            
+            <img class="main-img" src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=600" alt="Ảnh cưới">
+            
+            <div class="date-badge">20.11.2026</div>
+            <p style="font-weight: 600;">VÀO LÚC 12:00 - CHỦ NHẬT</p>
+            <p style="font-size: 0.9rem; color: #666;">(Tức ngày 11 tháng 10 năm Bính Ngọ)</p>
+        </section>
+
+        <section style="background-color: #fdfaf6;">
+            <div style="margin-bottom: 25px;">
+                <h3 style="color: var(--primary-color);">NHÀ TRAI</h3>
+                <p>Ông: Lê Văn Anh</p>
+                <p>Bà: Trương Thị Lan</p>
+                <p style="font-size: 0.85rem; color: #777;">Quận 5, TP. Hồ Chí Minh</p>
+            </div>
+            <div style="border-top: 1px dashed var(--gold-color); padding-top: 20px;">
+                <h3 style="color: var(--primary-color);">NHÀ GÁI</h3>
+                <p>Ông: Trần Văn Bảo</p>
+                <p>Bà: Đào Thị Hoa</p>
+                <p style="font-size: 0.85rem; color: #777;">Quận 1, TP. Hồ Chí Minh</p>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title">Album Hình Cưới</h2>
+            <div class="slider-container">
+                <div class="slide active"><img src="https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=600"></div>
+                <div class="slide"><img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?q=80&w=600"></div>
+                <div class="slide"><img src="https://images.unsplash.com/photo-1606800052052-a08af7148866?q=80&w=600"></div>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title">Ngày Chung Đôi</h2>
+            <div class="countdown-container">
+                <div class="countdown-box"><span id="days">00</span>Ngày</div>
+                <div class="countdown-box"><span id="hours">00</span>Giờ</div>
+                <div class="countdown-box"><span id="minutes">00</span>Phút</div>
+                <div class="countdown-box"><span id="seconds">00</span>Giây</div>
+            </div>
+        </section>
+
+        <section style="background-color: #fdfaf6;">
+            <h2 class="section-title">Xác Nhận Tham Dự</h2>
+            <form id="replyForm">
+                <input type="text" placeholder="Tên của bạn..." required>
+                <select>
+                    <option>Sẽ tham dự chắc chắn</option>
+                    <option>Rất tiếc không thể tham dự</option>
+                </select>
+                <textarea rows="3" placeholder="Lời chúc ý nghĩa gửi đến dâu rể..."></textarea>
+                <button type="submit">GỬI LỜI CHÚC</button>
+            </form>
+        </section>
+    </div>
+
+    <script>
+        // Hàm kích hoạt hiệu ứng mở thiệp cưới
+        function openWeddingCard() {
+            const envelope = document.getElementById('envelope');
+            const mainCard = document.getElementById('mainCard');
+            
+            // 1. Kích hoạt Class xoay 2 cánh cửa thiệp sang 2 bên
+            envelope.classList.add('open-actived');
+            
+            // 2. Làm mờ dần và hiện nội dung thiệp bên trong
+            setTimeout(() => {
+                mainCard.classList.add('show');
+            }, 400);
+
+            // 3. Ẩn hoàn toàn thẻ bọc thiệp sau khi mở xong để tương tác cuộn trang
+            setTimeout(() => {
+                envelope.classList.add('opened');
+            }, 1200); 
+        }
+
+        // Tạo hiệu ứng tim rơi ngẫu nhiên
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart-fall');
+            heart.innerText = Math.random() > 0.5 ? '❤' : '♥'; 
+            heart.style.left = Math.random() * 100 + "vw";
+            heart.style.animationDuration = Math.random() * 3 + 2 + "s";
+            heart.style.opacity = Math.random();
+            document.body.appendChild(heart);
+            setTimeout(() => { heart.remove(); }, 5000);
+        }
+        setInterval(createHeart, 300);
+
+        // Slide chuyển ảnh tự động
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        setInterval(() => {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (currentSlide + 1) % slides.length;
+            slides[currentSlide].classList.add('active');
+        }, 3000);
+
+        // Đồng hồ đếm ngược
+        const weddingDate = new Date("Nov 20, 2026 12:00:00").getTime();
+        setInterval(function() {
+            const now = new Date().getTime();
+            const distance = weddingDate - now;
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById("days").innerText = days < 10 ? "0" + days : days;
+            document.getElementById("hours").innerText = hours < 10 ? "0" + hours : hours;
+            document.getElementById("minutes").innerText = minutes < 10 ? "0" + minutes : minutes;
+            document.getElementById("seconds").innerText = seconds < 10 ? "0" + seconds : seconds;
+        }, 1000);
+    </script>
+</body>
+</html>
